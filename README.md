@@ -9,16 +9,23 @@ It is a separate repository from the API on purpose: each one has its own build,
 - Node.js 22.22 or newer (the Angular CLI requires it)
 - npm 10 or newer
 - The Sales Orders API running on `http://localhost:8080` (see its `docs/RUNNING.md`)
+- Docker, only if you want to run the frontend as a container
 
 ## Run it
 
-In one terminal, start the API from the API repository:
+There are two ways to run the frontend. Both use port `4321`, so run only one at a time.
+
+### Option A: development server (`npm start`)
+
+Use this while you are changing code, because it reloads the page on every save.
+
+Start the API in its repository first:
 
 ```bash
 docker compose up --build
 ```
 
-In another terminal, from this repository:
+Then, from this repository:
 
 ```bash
 npm install
@@ -26,6 +33,42 @@ npm start
 ```
 
 Open `http://127.0.0.1:4321`, sign in with any username, and start exploring.
+
+### Option B: Docker (full stack)
+
+Use this to demo or test the app the way it runs in production: a static production build served by Nginx. The API repository's `docker-compose.fullstack.yml` starts the API, the database, and this frontend together. Its `.env` file must set `COMPOSE_FILE=docker-compose.fullstack.yml`, and this repository must sit next to the API repository. See the API repository's `docs/RUNNING.md`.
+
+```bash
+cd ../sales-orders-api
+docker compose up --build
+```
+
+Open `http://localhost:4321`. To stop the frontend before using `npm start`, run `docker compose stop web` from the API repository.
+
+## Docker image
+
+The `Dockerfile` has two stages:
+
+1. `node:22-alpine` installs dependencies with `npm ci` and runs `npm run build`.
+2. `nginxinc/nginx-unprivileged` serves the compiled files from `dist/sales-orders-web/browser`. It runs as a non-root user and listens on port `8080` inside the container.
+
+`nginx.conf` does three things:
+
+- **Reverse proxy:** requests to `/api/` go to `http://api:8080` on the Docker network, so the browser never needs CORS.
+- **SPA fallback:** unknown paths such as `/orders/12` return `index.html`, so refreshing a page works.
+- **Security headers:** `Content-Security-Policy` (`script-src 'self'`), `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy`.
+
+The production build sets `optimization.styles.inlineCritical` to `false` in `angular.json`. With it enabled, Angular adds an inline script to `index.html` to load the stylesheet, and the strict CSP blocks that script, so the page renders without styles. The stylesheet is small, so inlining it is not needed.
+
+`.dockerignore` keeps `node_modules`, `dist`, and other local files out of the build context.
+
+To build the image on its own:
+
+```bash
+docker build -t sales-orders-web .
+```
+
+The static files load on their own, but API calls only work when the image runs on the same Docker network as the `api` service.
 
 ## Scripts
 
@@ -50,17 +93,21 @@ src/app/
 │   ├── auth.service.ts      Stores the JWT safely and exposes login state with signals
 │   ├── auth.interceptor.ts  Adds the JWT to API calls and handles 401
 │   └── auth.guard.ts        authGuard for private routes, guestGuard for /login
+├── shared/                  Reusable UI primitives shared across features
+│   ├── banner.ts            Alert/status banner (error, warning, success)
+│   └── pagination.ts        Previous / Next page controls
 ├── features/                Each feature owns its models and API client
 │   ├── login/               Login screen
 │   ├── items/               Catalog: URL-paged list, add, change price
 │   │   ├── item.models.ts
-│   │   └── items.service.ts
+│   │   ├── items.service.ts
+│   │   └── item-list.ts
 │   └── orders/              Orders: URL-filtered list, create form, detail, inline cancel
 │       ├── order.models.ts
 │       ├── order-request.mapper.ts  Line/ID/date validation and request mapping (pure functions)
 │       ├── orders.service.ts
 │       ├── order-create-form.ts     Standalone form with FormArray, catalog, and idempotency
-│       └── orders.ts / order-detail.ts
+│       └── order-list.ts / order-detail.ts
 ├── app.ts / app.html        Shell with navigation
 ├── app.routes.ts            Routes; feature screens are lazy loaded
 └── app.config.ts            Providers: router, HttpClient, interceptor

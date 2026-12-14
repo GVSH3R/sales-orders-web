@@ -8,10 +8,11 @@ import { AuthService } from './auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const baseUrl = inject(API_BASE_URL);
+  const baseUrl = inject(API_BASE_URL).replace(/\/+$/, '');
   const apiPrefix = `${baseUrl}/api/`;
   const tokenEndpoint = `${baseUrl}/api/auth/token`;
-  const isApiCall = req.url.startsWith(apiPrefix) && req.url !== tokenEndpoint;
+  const urlWithoutQuery = req.url.split('?')[0];
+  const isApiCall = req.url.startsWith(apiPrefix) && urlWithoutQuery !== tokenEndpoint;
   const token = auth.token();
   const request =
     token && isApiCall ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

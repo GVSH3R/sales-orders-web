@@ -10,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'orders',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/orders/orders').then((m) => m.Orders),
+    loadComponent: () => import('./features/orders/order-list').then((m) => m.OrderList),
   },
   {
     path: 'orders/:id',
@@ -20,7 +20,7 @@ export const routes: Routes = [
   {
     path: 'items',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/items/items').then((m) => m.Items),
+    loadComponent: () => import('./features/items/item-list').then((m) => m.ItemList),
   },
   { path: '', pathMatch: 'full', redirectTo: 'orders' },
   { path: '**', redirectTo: 'orders' },

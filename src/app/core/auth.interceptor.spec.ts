@@ -48,6 +48,14 @@ describe('authInterceptor', () => {
     req.flush({ accessToken: 'new' });
   });
 
+  it('does not attach the token to the dev token endpoint with query params', () => {
+    http.post('/api/auth/token?source=web', { username: 'ana' }).subscribe();
+
+    const req = controller.expectOne('/api/auth/token?source=web');
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({ accessToken: 'new' });
+  });
+
   it('clears the session and redirects to /login on 401', () => {
     const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 

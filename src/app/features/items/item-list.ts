@@ -17,6 +17,8 @@ import {
 import { describeApiError } from '../../core/api-error';
 import { Page } from '../../core/models';
 import { nonNegativeNumberValidator, notBlankValidator } from '../../core/validators';
+import { Banner } from '../../shared/banner';
+import { Pagination } from '../../shared/pagination';
 import { Item } from './item.models';
 import { ItemsService } from './items.service';
 
@@ -24,13 +26,13 @@ const PAGE_SIZE = 10;
 const MAX_PRICE = 9999999999.99;
 
 @Component({
-  selector: 'app-items',
-  imports: [ReactiveFormsModule, CurrencyPipe],
-  templateUrl: './items.html',
-  styleUrl: './items.css',
+  selector: 'app-item-list',
+  imports: [ReactiveFormsModule, CurrencyPipe, Banner, Pagination],
+  templateUrl: './item-list.html',
+  styleUrl: './item-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Items {
+export class ItemList {
   private readonly itemsService = inject(ItemsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

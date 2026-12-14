@@ -5,12 +5,8 @@
   </div>
 </header>
 
-@if (notice(); as message) {
-  <p class="banner success" role="status">{{ message }}</p>
-}
-@if (error(); as message) {
-  <p class="banner error" role="alert">{{ message }}</p>
-}
+<app-banner variant="success" [message]="notice()" />
+<app-banner variant="error" [message]="error()" />
 
 <section class="card">
   <h2>Add an item</h2>
@@ -93,25 +89,12 @@
         </tbody>
       </table>
 
-      <footer class="pager">
-        <button
-          type="button"
-          class="ghost"
-          [disabled]="page.page === 0 || loading()"
-          (click)="goToPage(page.page - 1)"
-        >
-          Previous
-        </button>
-        <span class="muted">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span>
-        <button
-          type="button"
-          class="ghost"
-          [disabled]="page.page + 1 >= page.totalPages || loading()"
-          (click)="goToPage(page.page + 1)"
-        >
-          Next
-        </button>
-      </footer>
+      <app-pagination
+        [page]="page.page"
+        [totalPages]="page.totalPages"
+        [disabled]="loading()"
+        (pageChange)="goToPage($event)"
+      />
     }
   }
 </section>

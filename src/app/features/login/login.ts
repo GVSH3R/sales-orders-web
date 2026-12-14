@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { describeApiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { notBlankValidator } from '../../core/validators';
+import { Banner } from '../../shared/banner';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Banner],
   templateUrl: './login.html',
   styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

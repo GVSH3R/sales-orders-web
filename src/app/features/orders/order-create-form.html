@@ -1,15 +1,15 @@
 <section class="card">
   <h2>New order</h2>
 
-  @if (error(); as message) {
-    <p class="banner error" role="alert">{{ message }}</p>
-  }
+  <app-banner variant="error" [message]="error()" />
   @if (catalogError(); as message) {
-    <p class="banner warning" role="alert">{{ message }}</p>
+    <app-banner variant="warning" [message]="message" />
   } @else if (catalogTruncated()) {
-    <p class="banner warning" role="status">
-      Showing the first 100 catalog items. Use a manual item if yours is not listed.
-    </p>
+    <app-banner
+      variant="warning"
+      role="status"
+      message="Showing the first 100 catalog items. Use a manual item if yours is not listed."
+    />
   }
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

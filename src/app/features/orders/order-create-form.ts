@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { describeApiError } from '../../core/api-error';
 import { createIdempotencyKey } from '../../core/idempotency';
 import { notBlankValidator, positiveIntegerValidator } from '../../core/validators';
+import { Banner } from '../../shared/banner';
 import { Item } from '../items/item.models';
 import { ItemsService } from '../items/items.service';
 import { Order } from './order.models';
@@ -16,7 +17,7 @@ const CATALOG_PAGE_SIZE = 100;
 
 @Component({
   selector: 'app-order-create-form',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, Banner],
   templateUrl: './order-create-form.html',
   styleUrl: './order-create-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -6,6 +6,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, catchError, map, switchMap, tap } from 'rxjs';
 import { describeApiError } from '../../core/api-error';
 import { Page } from '../../core/models';
+import { Banner } from '../../shared/banner';
+import { Pagination } from '../../shared/pagination';
 import { OrderCreateForm } from './order-create-form';
 import { Order } from './order.models';
 import { parseOrderListState } from './order-request.mapper';
@@ -14,13 +16,13 @@ import { OrdersService } from './orders.service';
 const PAGE_SIZE = 10;
 
 @Component({
-  selector: 'app-orders',
-  imports: [ReactiveFormsModule, CurrencyPipe, RouterLink, OrderCreateForm],
-  templateUrl: './orders.html',
-  styleUrl: './orders.css',
+  selector: 'app-order-list',
+  imports: [ReactiveFormsModule, CurrencyPipe, RouterLink, OrderCreateForm, Banner, Pagination],
+  templateUrl: './order-list.html',
+  styleUrl: './order-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Orders {
+export class OrderList {
   private readonly ordersService = inject(OrdersService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

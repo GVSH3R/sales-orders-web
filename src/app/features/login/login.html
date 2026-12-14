@@ -11,9 +11,7 @@
       <p class="field-error">Username is required.</p>
     }
 
-    @if (error(); as message) {
-      <p class="banner error" role="alert">{{ message }}</p>
-    }
+    <app-banner variant="error" [message]="error()" />
 
     <button type="submit" class="primary" [disabled]="submitting()">
       {{ submitting() ? 'Signing in...' : 'Sign in' }}

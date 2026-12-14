@@ -4,12 +4,8 @@
   <span>Detail</span>
 </nav>
 
-@if (notice(); as message) {
-  <p class="banner success" role="status">{{ message }}</p>
-}
-@if (error(); as message) {
-  <p class="banner error" role="alert">{{ message }}</p>
-}
+<app-banner variant="success" [message]="notice()" />
+<app-banner variant="error" [message]="error()" />
 
 @if (loading()) {
   <p class="muted">Loading order...</p>

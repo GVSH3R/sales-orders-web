@@ -4,13 +4,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, catchError, firstValueFrom, map, switchMap, tap } from 'rxjs';
 import { describeApiError } from '../../core/api-error';
+import { Banner } from '../../shared/banner';
 import { Order } from './order.models';
 import { parseOrderId } from './order-request.mapper';
 import { OrdersService } from './orders.service';
 
 @Component({
   selector: 'app-order-detail',
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe, RouterLink, Banner],
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
