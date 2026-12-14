@@ -1,0 +1,117 @@
+<header class="page-header">
+  <div>
+    <h1>Catalog</h1>
+    <p class="muted">Items that orders can reference. Price changes never alter past orders.</p>
+  </div>
+</header>
+
+@if (notice(); as message) {
+  <p class="banner success" role="status">{{ message }}</p>
+}
+@if (error(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  <h2>Add an item</h2>
+  <form class="inline-form" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
+    <label class="grow">
+      Name
+      <input formControlName="name" placeholder="Wireless headphones" />
+    </label>
+    <label>
+      Price
+      <input type="number" min="0" step="0.01" formControlName="price" />
+    </label>
+    <button type="submit" class="primary" [disabled]="saving()">Add item</button>
+  </form>
+  @if (createForm.invalid && createForm.touched) {
+    <p class="field-error">Name is required and price cannot be negative.</p>
+  }
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <h2>Items</h2>
+    @if (result(); as page) {
+      <span class="muted">{{ page.totalElements }} total</span>
+    }
+  </div>
+
+  @if (loading() && !result()) {
+    <p class="muted">Loading items...</p>
+  } @else if (result(); as page) {
+    @if (page.content.length === 0) {
+      <p class="empty">No items yet. Add the first one above.</p>
+    } @else {
+      <table [class.dimmed]="loading()">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th class="right">Price</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of page.content; track item.id) {
+            <tr>
+              <td>#{{ item.id }}</td>
+              <td>{{ item.name }}</td>
+              <td class="right">
+                @if (editingId() === item.id) {
+                  <input
+                    class="price-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [formControl]="priceForm.controls.price"
+                  />
+                } @else {
+                  {{ item.price | currency: 'MXN' }}
+                }
+              </td>
+              <td class="actions">
+                @if (editingId() === item.id) {
+                  <button
+                    type="button"
+                    class="primary"
+                    [disabled]="saving()"
+                    (click)="savePrice(item)"
+                  >
+                    Save
+                  </button>
+                  <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+                } @else {
+                  <button type="button" class="ghost" (click)="startEdit(item)">
+                    Change price
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <footer class="pager">
+        <button
+          type="button"
+          class="ghost"
+          [disabled]="page.page === 0 || loading()"
+          (click)="goToPage(page.page - 1)"
+        >
+          Previous
+        </button>
+        <span class="muted">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span>
+        <button
+          type="button"
+          class="ghost"
+          [disabled]="page.page + 1 >= page.totalPages || loading()"
+          (click)="goToPage(page.page + 1)"
+        >
+          Next
+        </button>
+      </footer>
+    }
+  }
+</section>

@@ -1,0 +1,86 @@
+<nav class="breadcrumb">
+  <a routerLink="/orders">Orders</a>
+  <span>/</span>
+  <span>Detail</span>
+</nav>
+
+@if (notice(); as message) {
+  <p class="banner success" role="status">{{ message }}</p>
+}
+@if (error(); as message) {
+  <p class="banner error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading order...</p>
+} @else if (order(); as current) {
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h1>Order #{{ current.id }}</h1>
+        <p class="muted">{{ current.customerName }} · {{ current.createdAt }}</p>
+      </div>
+      @if (current.cancelledAt) {
+        <span class="badge cancelled">Cancelled {{ current.cancelledAt }}</span>
+      } @else {
+        <span class="badge active">Active</span>
+      }
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="right">Unit price</th>
+          <th class="right">Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of current.items; track $index) {
+          <tr>
+            <td>
+              {{ line.name }}
+              @if (line.itemId === null) {
+                <span class="muted">(manual)</span>
+              }
+            </td>
+            <td class="right">{{ line.price | currency: 'MXN' }}</td>
+            <td class="right">{{ line.quantity }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <dl class="totals">
+      <dt>Subtotal</dt>
+      <dd>{{ current.subtotal | currency: 'MXN' }}</dd>
+      <dt>IVA (16%)</dt>
+      <dd>{{ current.iva | currency: 'MXN' }}</dd>
+      <dt>Total</dt>
+      <dd class="grand">{{ current.total | currency: 'MXN' }}</dd>
+    </dl>
+
+    @if (!current.cancelledAt) {
+      @if (confirmingCancel()) {
+        <div class="confirm-bar" role="alert">
+          <span>Cancel order #{{ current.id }}? This cannot be undone.</span>
+          <div class="confirm-actions">
+            <button
+              type="button"
+              class="danger-solid"
+              [disabled]="cancelling()"
+              (click)="confirmCancel()"
+            >
+              {{ cancelling() ? 'Cancelling...' : 'Confirm cancel' }}
+            </button>
+            <button type="button" class="ghost" [disabled]="cancelling()" (click)="abortCancel()">
+              Keep order
+            </button>
+          </div>
+        </div>
+      } @else {
+        <button type="button" class="ghost danger" (click)="requestCancel()">Cancel order</button>
+      }
+    }
+  </section>
+}

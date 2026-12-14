@@ -1,0 +1,48 @@
+.lines-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.lines-header h3 {
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 12px;
+  margin-top: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.line.invalid {
+  border-color: #f87171;
+  background: #fef2f2;
+}
+
+.line label {
+  min-width: 120px;
+}
+
+.line .grow {
+  flex: 1 1 200px;
+}
+
+.line-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.remove {
+  align-self: center;
+}
+
+.submit-btn {
+  margin-top: 14px;
+}

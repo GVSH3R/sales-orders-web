@@ -1,0 +1,20 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.actions {
+  text-align: right;
+}
+
+.actions a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.muted-row td {
+  color: #64748b;
+}

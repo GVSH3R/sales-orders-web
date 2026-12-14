@@ -1,0 +1,15 @@
+<header class="topbar">
+  <a class="brand" routerLink="/orders">Sales Orders</a>
+
+  @if (auth.isLoggedIn()) {
+    <nav class="nav">
+      <a routerLink="/orders" routerLinkActive="active">Orders</a>
+      <a routerLink="/items" routerLinkActive="active">Catalog</a>
+      <button type="button" class="ghost" (click)="logout()">Log out</button>
+    </nav>
+  }
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

@@ -1,0 +1,97 @@
+<header class="page-header">
+  <div>
+    <h1>Sales orders</h1>
+    <p class="muted">Prices are copied into each order when it is created.</p>
+  </div>
+</header>
+
+<app-order-create-form (created)="onOrderCreated($event)" />
+
+<section class="card">
+  <div class="section-header">
+    <h2>Orders</h2>
+    @if (result(); as page) {
+      <span class="muted">{{ page.totalElements }} total</span>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+
+  <form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+    <label>
+      Created from
+      <input type="date" formControlName="createdFrom" />
+    </label>
+    <label>
+      Created to
+      <input type="date" formControlName="createdTo" />
+    </label>
+    <button type="submit" class="primary">Filter</button>
+    <button type="button" class="ghost" (click)="clearFilters()">Clear</button>
+  </form>
+
+  @if (loading() && !result()) {
+    <p class="muted">Loading orders...</p>
+  } @else if (result(); as page) {
+    @if (page.content.length === 0) {
+      <p class="empty">No orders match these filters.</p>
+    } @else {
+      <table [class.dimmed]="loading()">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th class="right">Items</th>
+            <th class="right">Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of page.content; track order.id) {
+            <tr [class.muted-row]="order.cancelledAt">
+              <td>#{{ order.id }}</td>
+              <td>{{ order.createdAt }}</td>
+              <td>{{ order.customerName }}</td>
+              <td class="right">{{ order.items.length }}</td>
+              <td class="right">{{ order.total | currency: 'MXN' }}</td>
+              <td>
+                @if (order.cancelledAt) {
+                  <span class="badge cancelled">Cancelled</span>
+                } @else {
+                  <span class="badge active">Active</span>
+                }
+              </td>
+              <td class="actions">
+                <a [routerLink]="['/orders', order.id]">View</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <footer class="pager">
+        <button
+          type="button"
+          class="ghost"
+          [disabled]="page.page === 0 || loading()"
+          (click)="goToPage(page.page - 1)"
+        >
+          Previous
+        </button>
+        <span class="muted">Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span>
+        <button
+          type="button"
+          class="ghost"
+          [disabled]="page.page + 1 >= page.totalPages || loading()"
+          (click)="goToPage(page.page + 1)"
+        >
+          Next
+        </button>
+      </footer>
+    }
+  }
+</section>

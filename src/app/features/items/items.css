@@ -1,0 +1,12 @@
+.price-input {
+  width: 120px;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.actions button + button {
+  margin-left: 6px;
+}

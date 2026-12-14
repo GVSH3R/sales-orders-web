@@ -1,0 +1,87 @@
+<section class="card">
+  <h2>New order</h2>
+
+  @if (error(); as message) {
+    <p class="banner error" role="alert">{{ message }}</p>
+  }
+  @if (catalogError(); as message) {
+    <p class="banner warning" role="alert">{{ message }}</p>
+  } @else if (catalogTruncated()) {
+    <p class="banner warning" role="status">
+      Showing the first 100 catalog items. Use a manual item if yours is not listed.
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>
+      Customer name
+      <input formControlName="customerName" placeholder="Ana Lopez" />
+    </label>
+    @if (form.controls.customerName.touched && form.controls.customerName.invalid) {
+      <p class="field-error">Customer name is required.</p>
+    }
+
+    <div class="lines-header">
+      <h3>Items</h3>
+      <button type="button" class="ghost" (click)="addLine()">Add line</button>
+    </div>
+
+    @for (line of lines.controls; track $index; let i = $index) {
+      <div class="line" [class.invalid]="lineError(i) !== null" [formGroup]="line">
+        <label>
+          Source
+          <select formControlName="source">
+            <option value="catalog">From catalog</option>
+            <option value="manual">Manual item</option>
+          </select>
+        </label>
+
+        @if (lineIsCatalog(i)) {
+          <label class="grow">
+            Catalog item
+            <select formControlName="itemId">
+              <option [ngValue]="0" disabled>Choose an item</option>
+              @for (item of catalog(); track item.id) {
+                <option [ngValue]="item.id">
+                  {{ item.name }} ({{ item.price | currency: 'MXN' }})
+                </option>
+              }
+            </select>
+          </label>
+        } @else {
+          <label class="grow">
+            Name
+            <input formControlName="name" placeholder="Custom service" />
+          </label>
+          <label>
+            Price
+            <input type="number" min="0" step="0.01" formControlName="price" />
+          </label>
+        }
+
+        <label>
+          Quantity
+          <input type="number" min="1" max="100000" step="1" formControlName="quantity" />
+        </label>
+
+        <button
+          type="button"
+          class="ghost remove"
+          [disabled]="lines.length === 1"
+          (click)="removeLine(i)"
+          aria-label="Remove line"
+        >
+          Remove
+        </button>
+
+        @if (lineError(i); as message) {
+          <p class="field-error line-error">{{ message }}</p>
+        }
+      </div>
+    }
+
+    <button type="submit" class="primary submit-btn" [disabled]="submitting()">
+      {{ submitting() ? 'Creating order...' : 'Create order' }}
+    </button>
+  </form>
+</section>
